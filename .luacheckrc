@@ -25,6 +25,7 @@ files["spec/**/*.lua"] = {
 exclude_files = {
     "tests/*.lua",
     "tests/**/*.lua",
+    "spec/fixtures/**/*.lua",
     -- Travis Lua environment
     "here/*.lua",
     "here/**/*.lua",
