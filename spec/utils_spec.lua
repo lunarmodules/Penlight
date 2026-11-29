@@ -330,6 +330,19 @@ describe("pl.utils", function()
     end)
 
 
+    it("reads values from the given environment", function()
+      local chunk = utils.load("return x+y", "tmp", "t", { x = 1, y = 2 })
+      assert.equal(3, chunk())
+    end)
+
+
+    it("refuses a binary chunk in text mode", function()
+      local f = string.dump(function() end)
+      local _, err = utils.load(f, "tmp", "t")
+      assert.matches("attempt to load", err)
+    end)
+
+
     it("returns an error on a syntax error", function()
       local chunk, err = utils.load("a = ?", "<str>")
       assert.is_nil(chunk)
@@ -386,6 +399,13 @@ describe("pl.utils", function()
       assert.is_nil(arg2)
       assert.equal("hello", arg3)
       assert.is_nil(arg4)
+    end)
+
+
+    it("unpacks a plain array", function()
+      local a, b = utils.unpack({ 10, "wow" })
+      assert.equal(10, a)
+      assert.equal("wow", b)
     end)
 
   end)
@@ -617,6 +637,95 @@ describe("pl.utils", function()
       local eol = utils.is_windows and " \n" or "\n"
       assert.same({ true, 0, "stdout" .. eol, "stderr" .. eol },
                   { utils.executeex("(echo stdout && (echo stderr 1>&2))") })
+    end)
+
+  end)
+
+
+
+  describe("execute()", function()
+
+    it("returns true and 0 on success", function()
+      local _, lua = require("pl.app").lua()
+      local ok, code = utils.execute(lua .. " -v")
+      assert.is_true(ok)
+      assert.equal(0, code)
+    end)
+
+
+    it("returns false on failure", function()
+      assert.is_false(utils.execute("most-likely-nonexistent-command"))
+    end)
+
+  end)
+
+
+
+  describe("table.pack()", function()
+
+    it("is available and sets 'n'", function()
+      local t = table.pack(1, nil, "hello")
+      assert.equal(3, t.n)
+      assert.equal(1, t[1])
+      assert.equal("hello", t[3])
+    end)
+
+  end)
+
+
+
+  describe("package.searchpath()", function()
+
+    local old_path
+
+    before_each(function()
+      old_path = package.path
+      -- depends on ./?.lua being in the package.path
+      if not package.path:find(".[/\\]%?") then
+        package.path = "./?.lua;" .. package.path
+      end
+    end)
+
+
+    after_each(function()
+      package.path = old_path
+    end)
+
+
+
+    it("finds a module file", function()
+      local found = package.searchpath("spec.utils_spec", package.path)
+      assert.equal("./spec/utils_spec.lua", (found:gsub("\\", "/")))
+    end)
+
+  end)
+
+
+
+  describe("setfenv()", function()
+
+    it("sets the environment of a function", function()
+      local function test()
+        return X + Y + Z -- luacheck: ignore 113
+      end
+      local t = { X = 1, Y = 2, Z = 3 }
+      utils.setfenv(test, t)
+      assert.equal(6, test())
+      t.X = 10
+      assert.equal(15, test())
+    end)
+
+
+    it("sets the environment of the running function by level", function()
+      local setfenv, getfenv = utils.setfenv, utils.getfenv
+      local function test()
+        local env = { x = 2 }
+        setfenv(1, env)
+        return env, getfenv(1), x -- luacheck: ignore 113
+      end
+      local env, current, x = test()
+      assert.equal(env, current)
+      assert.equal(2, x)
     end)
 
   end)
