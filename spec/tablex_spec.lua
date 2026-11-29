@@ -33,7 +33,11 @@ describe("pl.tablex", function()
   describe("deepcopy()", function()
 
     it("returns a deep copy", function()
-      assert.same({10,20,{30,40}}, tablex.deepcopy {10,20,{30,40}})
+      local t = {10,20,{30,40}}
+      local result = tablex.deepcopy(t)
+      assert.same({10,20,{30,40}}, result)
+      assert.not_equal(t, result)
+      assert.not_equal(t[3], result[3])
     end)
 
 
