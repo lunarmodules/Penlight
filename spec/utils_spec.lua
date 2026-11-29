@@ -555,4 +555,70 @@ describe("pl.utils", function()
 
   end)
 
+
+
+  describe("executeex()", function()
+
+    -- { command, success, exit code }
+    local win_exits = {
+      { "exit",       true,      0 },
+      { "exit 0",     true,      0 },
+      { "exit 1",     false,     1 },
+      { "exit 13",    false,    13 },
+      { "exit 255",   false,   255 },
+      { "exit 256",   false,   256 },
+      { "exit 257",   false,   257 },
+      { "exit 3809",  false,  3809 },
+      { "exit -1",    false,    -1 },
+      { "exit -13",   false,   -13 },
+      { "exit -255",  false,  -255 },
+      { "exit -256",  false,  -256 },
+      { "exit -257",  false,  -257 },
+      { "exit -3809", false, -3809 },
+    }
+    local nix_exits = {
+      { "exit",       true,      0 },
+      { "exit 0",     true,      0 },
+      { "exit 1",     false,     1 },
+      { "exit 13",    false,    13 },
+      { "exit 255",   false,   255 },
+      -- on posix anything other than 0-255 is undefined
+      { "exit 256",   true,      0 },
+      { "exit 257",   false,     1 },
+      { "exit 3809",  false,   225 },
+    }
+
+    for _, case in ipairs(win_exits) do
+      win_it("returns exit code " .. case[3] .. " for '" .. case[1] .. "' on Windows", function()
+        assert.same({ case[2], case[3], "", "" }, { utils.executeex(case[1]) })
+      end)
+    end
+
+    for _, case in ipairs(nix_exits) do
+      nix_it("returns exit code " .. case[3] .. " for '" .. case[1] .. "' on Unix", function()
+        assert.same({ case[2], case[3], "", "" }, { utils.executeex(case[1]) })
+      end)
+    end
+
+
+    it("captures stdout", function()
+      local eol = utils.is_windows and " \n" or "\n"
+      assert.same({ true, 0, "stdout" .. eol, "" }, { utils.executeex("echo stdout") })
+    end)
+
+
+    it("captures stderr", function()
+      local eol = utils.is_windows and " \n" or "\n"
+      assert.same({ true, 0, "", "stderr" .. eol }, { utils.executeex("(echo stderr 1>&2)") })
+    end)
+
+
+    it("captures stdout and stderr", function()
+      local eol = utils.is_windows and " \n" or "\n"
+      assert.same({ true, 0, "stdout" .. eol, "stderr" .. eol },
+                  { utils.executeex("(echo stdout && (echo stderr 1>&2))") })
+    end)
+
+  end)
+
 end)
