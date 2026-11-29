@@ -458,7 +458,7 @@ function path.relpath (P,start)
     if start then assert_string(2,start) end
     local min,append = math.min, table.insert
     P = path.abspath(P,start)
-    start = start and path.normpath(start) or currentdir()
+    start = start and path.abspath(start) or currentdir()
     local compare
     if path.is_windows then
         P = P:gsub("/","\\")
