@@ -240,6 +240,17 @@ describe("pl.tablex", function()
       assert.same({1,20,3,4,5,6}, t)
     end)
 
+
+    it("handles overlapping ranges in the same table", function()
+      local t1 = {1,2,3,4,5,6,7,8,9,10}
+      local t2 = tablex.copy(t1)
+      local t3 = tablex.copy(t1)
+
+      tablex.move(t1, t2, 4, 1, 4)
+      tablex.move(t3, t3, 4, 1, 4)
+      assert.same(t1, t3)
+    end)
+
   end)
 
 
