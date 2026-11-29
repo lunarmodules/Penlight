@@ -588,7 +588,7 @@ That result is a string, since `tonumber` doesn't like it, but defining the
 `convert_numbers` option as `function(s) return tonumber((s:gsub(' kB$','')))
 end` will get the memory figures as actual numbers in the result. (The extra
 parentheses are necessary so that `tonumber` only gets the first result from
-`gsub`). From `tests/test-config.lua':
+`gsub`). From `spec/config_spec.lua`:
 
     testconfig([[
     MemTotal:        1024748 kB
@@ -606,7 +606,7 @@ parentheses are necessary so that `tonumber` only gets the first result from
 
 
 The `smart` option lets `config.read` make a reasonable guess for you; there
-are examples in `tests/test-config.lua`, but basically these common file
+are examples in `spec/config_spec.lua`, but basically these common file
 formats (and those following the same pattern) can be processed directly in
 smart mode: 'etc/fstab', '/proc/XXXX/status', 'ssh_config' and 'pdatedb.conf'.
 

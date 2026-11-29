@@ -89,10 +89,6 @@ jobs:
         run: |
           busted --coverage --Xoutput "--color"
 
-      - name: Old test suite
-        run: |
-          lua run.lua tests --luacov
-
       - name: Examples
         run: |
           lua run.lua examples

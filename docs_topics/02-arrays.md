@@ -134,7 +134,7 @@ insert a value at the beginning.
 You may derive classes from `List`, and since the list-returning methods
 are covariant, the result of `slice` etc will return lists of the derived type,
 not `List`. For instance, consider the specialization of a `List` type that contains
-numbers in `tests/test-list.lua`:
+numbers in `spec/list_spec.lua`:
 
     n1 = NA{10,20,30}
     n2 = NA{1,2,3}

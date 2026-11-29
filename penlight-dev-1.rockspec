@@ -85,5 +85,5 @@ build = {
     ["pl.utils"] = "lua/pl/utils.lua",
     ["pl.xml"] = "lua/pl/xml.lua",
   },
-  copy_directories = {"docs", "tests"}
+  copy_directories = {"docs", "spec"}
 }
