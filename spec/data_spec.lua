@@ -35,6 +35,16 @@ engineering,1501,maintenance,3
 engineering,1433,maintenance,10
 ]]
 
+-- comma-separated, unquoted fieldnames with spaces
+local BOOKINGS_UNQUOTED_DATA = [[
+Department Name,Employee ID,Project,Hours Booked
+sales, 1231,overhead,4
+sales,1255,overhead,3
+engineering,1501,development,5
+engineering,1501,maintenance,3
+engineering,1433,maintenance,10
+]]
+
 local LOG_DATA = [[
 Time Message
 1266840760 +# EE7C0600006F0D00C00F06010302054000000308010A00002B00407B00
@@ -166,6 +176,15 @@ describe("pl.data", function()
         where = function(row) return row[1] == 'engineering' end
       }
       assert.same({{1501, 5}, {1501, 3}, {1433, 10}}, seq.copy2(q))
+    end)
+
+
+    it("selects from data with a deduced delimiter", function()
+      local t = data.read(stringio.open(BOOKINGS_UNQUOTED_DATA))
+      local q = t:select 'Employee_ID,Hours_Booked where Department_Name == "engineering"'
+      assert.same(utils.pack(1501, 5), utils.pack(q()))
+      assert.same(utils.pack(1501, 3), utils.pack(q()))
+      assert.same(utils.pack(1433, 10), utils.pack(q()))
     end)
 
 
