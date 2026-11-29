@@ -24,6 +24,10 @@ describe("pl.app", function ()
   setup(function()
     local _, lua = app.lua()
     cmd = lua .. " " .. utils.quote_arg({ "-e", "package.path=[[./lua/?.lua;./lua/?/init.lua;]]..package.path" })
+    if package.loaded["luacov.runner"] then
+      -- collect coverage in the child process as well
+      cmd = cmd .. " " .. utils.quote_arg({ "-e", "pcall(require, 'luacov')" })
+    end
   end)
 
 

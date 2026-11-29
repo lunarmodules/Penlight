@@ -21,8 +21,12 @@ end
 local function run_lua(code)
   local quote = utils.quote_arg
   local cmd = require("pl.app").lua() ..
-    " -e " .. quote("package.path=[[./lua/?.lua;./lua/?/init.lua;]]..package.path") ..
-    " -e " .. quote(code)
+    " -e " .. quote("package.path=[[./lua/?.lua;./lua/?/init.lua;]]..package.path")
+  if package.loaded["luacov.runner"] then
+    -- collect coverage in the child process as well
+    cmd = cmd .. " -e " .. quote("pcall(require, 'luacov')")
+  end
+  cmd = cmd .. " -e " .. quote(code)
   return utils.executeex(cmd)
 end
 
