@@ -120,6 +120,36 @@ describe("pl.class", function()
       assert.is_true(C() == C())
     end)
 
+
+    it("accepts a table with methods and a _base", function()
+      local P = class{
+        _init = function(self, name)
+          self.name = name
+        end,
+        greet = function(self)
+          return "hello " .. self.name
+        end,
+        __tostring = function(self)
+          return self.name
+        end
+      }
+
+      local Q = class{
+        _base = P,
+
+        greet = function(self)
+          return "hola " .. self.name
+        end
+      }
+
+      local p = P('john')
+      assert.equal("hello john", p:greet())
+      assert.equal("john", tostring(p))
+      local q = Q('juan')
+      assert.equal("hola juan", q:greet())
+      assert.equal("juan", tostring(q))
+    end)
+
   end)
 
 
