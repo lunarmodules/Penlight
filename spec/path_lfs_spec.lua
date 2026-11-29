@@ -1,4 +1,5 @@
 describe("pl.path lfs requirement", function()
+
     local original_require
     local original_path_loaded
 
@@ -8,10 +9,13 @@ describe("pl.path lfs requirement", function()
         package.loaded["pl.path"] = nil
     end)
 
+
     after_each(function()
         _G.require = original_require
         package.loaded["pl.path"] = original_path_loaded
     end)
+
+
 
     it("shows descriptive error when lfs fails to load", function()
         _G.require = function(mod)
@@ -27,6 +31,7 @@ describe("pl.path lfs requirement", function()
         assert.match("module 'lfs' not found", err)
     end)
 
+
     it("includes loader error in message", function()
         _G.require = function(mod)
             if mod == "lfs" then
@@ -40,4 +45,5 @@ describe("pl.path lfs requirement", function()
         assert.match("pl.path requires LuaFileSystem, but failed loading it:", err)
         assert.match("undefined symbol: lua_gettop", err)
     end)
+
 end)

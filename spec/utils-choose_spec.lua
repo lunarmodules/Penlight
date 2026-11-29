@@ -9,6 +9,7 @@ describe("pl.utils", function()
       assert.equal(utils.choose(false, 1, 2), 2)
     end)
 
+
     it("handles nils", function()
       assert.equal(utils.choose(true, nil, 2), nil)
       assert.equal(utils.choose(false, nil, 2), 2)

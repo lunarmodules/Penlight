@@ -9,11 +9,13 @@ describe("pl.func", function ()
       assert.equals(func.compose(f)(1), f(1))
     end)
 
+
     it("compose(f, g)(x) == f(g(x))", function ()
       local f = function(x) return x + 1 end
       local g = function(x) return x + 2 end
       assert.equals(func.compose(f, g)(1), f(g(1)))
     end)
+
 
     it("compose(f, g, h)(x) == f(g(h(x)))", function ()
       local f = function(x) return x + 1 end
@@ -21,6 +23,7 @@ describe("pl.func", function ()
       local h = function(x) return x + 3 end
       assert.equals(func.compose(f, g, h)(1), f(g(h(1))))
     end)
+
 
     it("compose(f)(x, y) == f(x, y)", function ()
       local f = function(x, y) return x + 1, y + 1 end
@@ -30,6 +33,7 @@ describe("pl.func", function ()
       assert.equals(ay, by)
     end)
 
+
     it("compose(f, g)(x, y) == f(g(x, y))", function ()
       local f = function(x, y) return x + 1, y + 1 end
       local g = function(x, y) return x + 2, y + 2 end
@@ -38,6 +42,7 @@ describe("pl.func", function ()
       assert.equals(ax, bx)
       assert.equals(ay, by)
     end)
+
 
     it("compose(f, g, h)(x, y) == f(g(h(x, y)))", function ()
       local f = function(x, y) return x + 1, y + 1 end

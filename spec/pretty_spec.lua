@@ -13,6 +13,7 @@ describe("pl.pretty.number", function ()
     assert_memory("1.0GiB", 1024*1024*1024)
   end)
 
+
   it("should format postfixes", function ()
     local function assert_postfix(expected, input)
       assert.is.equal(expected, pretty.number(input, "N", 2))
@@ -23,6 +24,7 @@ describe("pl.pretty.number", function ()
     assert_postfix("1.05M", 1024*1024)
     assert_postfix("1.07B", 1024*1024*1024)
   end)
+
 
   it("should format postfixes", function ()
     local function assert_separator(expected, input)
@@ -35,6 +37,5 @@ describe("pl.pretty.number", function ()
     assert_separator('1,234,567', 1234567)
     assert_separator('12,345,678', 12345678)
   end)
-
 
 end)

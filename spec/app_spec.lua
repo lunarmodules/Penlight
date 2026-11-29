@@ -3,15 +3,19 @@ local app = require("pl.app")
 describe("pl.app.lua", function ()
 
   describe("with a synthetic command line", function ()
+
     local saved_arg
 
     before_each(function ()
       saved_arg = _G.arg
     end)
 
+
     after_each(function ()
       _G.arg = saved_arg
     end)
+
+
 
     it("returns only the interpreter and its options", function ()
       local exe = "path with spaces/lua"
@@ -26,6 +30,7 @@ describe("pl.app.lua", function ()
       assert.are.equal(exe, executable)
     end)
 
+
     it("returns the interpreter when there are no options", function ()
       _G.arg = { [-1] = "lua", [0] = "script.lua" }
       local command, executable = app.lua()
@@ -33,13 +38,17 @@ describe("pl.app.lua", function ()
       assert.are.equal("lua", executable)
     end)
 
+
     it("reports when there is no main program", function ()
       _G.arg = nil
       local command, err = app.lua()
       assert.is_nil(command)
       assert.are.equal("not in a main program", err)
     end)
+
   end)
+
+
 
   it("should be reusable to invoke Lua", function ()
     local ok, _, code = os.execute(app.lua()..' -e "os.exit(0)"')
@@ -48,6 +57,8 @@ describe("pl.app.lua", function ()
   end)
 
 end)
+
+
 
 describe("pl.app.platform", function ()
 

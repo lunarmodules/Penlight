@@ -3,6 +3,7 @@ local utils = require("pl.utils")
 describe("pl.utils", function ()
 
   describe("npairs", function ()
+
     local npairs = utils.npairs
 
     it("start index defaults to 1", function()
