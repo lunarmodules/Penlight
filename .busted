@@ -3,6 +3,7 @@ return {
     verbose = true,
     output = "gtest",
     lpath = "./lua/?.lua;./lua/?/init.lua",
+    helper = "spec/helper.lua",
   }
 }
 -- vim: ft=lua
