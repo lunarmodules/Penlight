@@ -331,4 +331,176 @@ describe("pl.dir", function()
 
   end)
 
+
+
+  describe("with unreadable directories", function()
+
+    -- path.dir is mocked to simulate unreadable directories, so this works
+    -- regardless of the user (root ignores permission bits)
+    local mdir      -- pl.dir instance using the mocked path.dir
+    local denied, listings, iterator_error
+    local root, blocked, branch, deep, sibling
+    local topfile, nestedfile, siblingfile, otherfile
+
+    -- returns all {entry, isdir} pairs returned by mdir.dirtree()
+    local function entries(d)
+      local result = {}
+      for entry, mode in mdir.dirtree(d) do
+        result[#result + 1] = { entry, mode }
+      end
+      return result
+    end
+
+    setup(function()
+      local original_dir = path.dir
+      local loaded_dir = package.loaded["pl.dir"]
+      -- install before pl.dir captures path.dir in its local ldir alias
+      path.dir = function(d)
+        if denied[d] then
+          error("cannot open " .. d .. ": Permission denied", 0)
+        end
+        if iterator_error[d] then
+          return function() error(iterator_error[d], 0) end
+        end
+        if listings[d] then
+          local i = 0
+          return function()
+            i = i + 1
+            return listings[d][i]
+          end
+        end
+        return original_dir(d)
+      end
+      package.loaded["pl.dir"] = nil
+      mdir = require("pl.dir")
+      path.dir = original_dir
+      package.loaded["pl.dir"] = loaded_dir
+
+      local temporary = path.tmpname()
+      file.delete(temporary)
+      root = temporary .. "-dirtree"
+      blocked = path.join(root, "blocked")
+      branch = path.join(root, "branch")
+      deep = path.join(branch, "blocked")
+      sibling = path.join(root, "sibling")
+      topfile = path.join(root, "top.txt")
+      nestedfile = path.join(branch, "nested.txt")
+      siblingfile = path.join(sibling, "last.txt")
+      otherfile = path.join(sibling, "other.lua")
+      assert(dir.makepath(blocked))
+      assert(dir.makepath(deep))
+      assert(dir.makepath(sibling))
+      assert(file.write(topfile, "top"))
+      assert(file.write(nestedfile, "nested"))
+      assert(file.write(siblingfile, "sibling"))
+      assert(file.write(otherfile, "other"))
+    end)
+
+
+    teardown(function()
+      assert(dir.rmtree(root))
+    end)
+
+
+    before_each(function()
+      -- fixed order verifies that traversal resumes after failures at two depths
+      listings = {
+        [root] = { ".", "..", "blocked", "branch", "sibling", "top.txt" },
+        [branch] = { ".", "..", "blocked", "nested.txt" },
+        [sibling] = { ".", "..", "last.txt", "other.lua" },
+      }
+      denied = { [blocked] = true, [deep] = true }
+      iterator_error = {}
+    end)
+
+
+
+    describe("dirtree()", function()
+
+      it("skips unreadable directories and resumes traversal", function()
+        assert.same({
+          { blocked, true }, { branch, true }, { deep, true }, { nestedfile, false },
+          { sibling, true }, { siblingfile, false }, { otherfile, false }, { topfile, false },
+        }, entries(root))
+      end)
+
+
+      it("returns nothing for an unreadable root", function()
+        denied[root] = true
+        assert.same({}, entries(root))
+        assert.same({}, entries(root .. path.sep))
+      end)
+
+
+      it("returns nothing for an empty directory", function()
+        denied[blocked] = nil
+        listings[blocked] = {}
+        assert.same({}, entries(blocked))
+      end)
+
+
+      it("propagates iterator errors", function()
+        -- only opening a directory is protected; iterator/programmer errors escape
+        local sentinel = {}
+        iterator_error[branch] = sentinel
+        local ok, err = pcall(entries, root)
+        assert.is_false(ok)
+        assert.equal(sentinel, err)
+      end)
+
+
+      it("errors on invalid arguments", function()
+        assert.is_false((pcall(mdir.dirtree, "")))
+        assert.is_false((pcall(mdir.dirtree)))
+        assert.is_false((pcall(mdir.dirtree, {})))
+      end)
+
+    end)
+
+
+
+    describe("getallfiles()", function()
+
+      it("skips unreadable directories", function()
+        assert.same({ nestedfile, siblingfile, otherfile, topfile }, mdir.getallfiles(root))
+        assert.same({ nestedfile, siblingfile, topfile }, mdir.getallfiles(root, "*.txt"))
+        assert.same({ otherfile }, mdir.getallfiles(root, "*.lua"))
+        assert.equal(require("pl.List"), getmetatable(mdir.getallfiles(root)))
+      end)
+
+
+      it("returns an empty List for an unreadable root", function()
+        denied[root] = true
+        local files = mdir.getallfiles(root)
+        assert.same({}, files)
+        assert.equal(require("pl.List"), getmetatable(files))
+      end)
+
+
+      it("returns an empty list for an empty directory", function()
+        denied[blocked] = nil
+        listings[blocked] = {}
+        assert.same({}, mdir.getallfiles(blocked))
+      end)
+
+
+      it("propagates iterator errors", function()
+        local sentinel = {}
+        iterator_error[branch] = sentinel
+        local ok, err = pcall(mdir.getallfiles, root)
+        assert.is_false(ok)
+        assert.equal(sentinel, err)
+      end)
+
+
+      it("errors on invalid arguments", function()
+        assert.is_false((pcall(mdir.getallfiles, topfile)))
+        assert.is_false((pcall(mdir.getallfiles, root .. "-missing")))
+        assert.is_false((pcall(mdir.getallfiles, root, {})))
+      end)
+
+    end)
+
+  end)
+
 end)
