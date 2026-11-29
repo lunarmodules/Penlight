@@ -130,6 +130,93 @@ describe("pl.template", function()
 ]], (template.substitute(tmpl, my_env)))
     end)
 
+
+    it("substitutes without an environment", function()
+      assert.equal([[
+    print(2)
+    print(3)
+    print(4)
+]], template.substitute([[
+# for i = 1,3 do
+    print($(i+1))
+# end
+]]))
+    end)
+
+
+    it("supports custom escape and brackets without a parent environment", function()
+      assert.equal([[
+    print(2)
+    print(3)
+    print(4)
+]], template.substitute([[
+> for i = 1,3 do
+    print(${i+1})
+> end
+]], { _brackets='{}', _escape='>' }))
+    end)
+
+
+    it("supports a multi-character escape with an inline escape", function()
+      assert.equal([[
+    print(2)
+    print(3)
+    print(4)
+]], template.substitute([[
+#@ for i = 1,3 do
+    print(@{i+1})
+#@ end
+]], { _brackets='{}', _escape='#@', _inline_escape='@' }))
+    end)
+
+
+
+    describe("with an ordered map", function()
+
+      local original_pairs
+
+      before_each(function()
+        original_pairs = _G.pairs
+        if utils.lua51 then
+          -- easy enough to define a general pairs in Lua 5.1
+          _G.pairs = function(t)
+            local mt = getmetatable(t)
+            local f = mt and mt.__pairs
+            if f then
+              return f(t)
+            else
+              return original_pairs(t)
+            end
+          end
+        end
+      end)
+
+
+      after_each(function()
+        _G.pairs = original_pairs
+      end)
+
+
+
+      it("iterates in the original order using __pairs", function()
+        -- iteration using pairs is usually unordered. But using OrderedMap
+        -- we can get the exact original ordering.
+        local OrderedMap = require("pl.OrderedMap")
+        local Tee = OrderedMap{{Dog = 'Bonzo'}, {Cat = 'Felix'}, {Lion = 'Leo'}}
+        -- note that the template will also look up global functions using _parent
+        assert.equal([[
+    "Dog", -- Bonzo
+    "Cat", -- Felix
+    "Lion", -- Leo
+]], template.substitute([[
+# for k,v in pairs(T) do
+    "$(k)", -- $(v)
+# end
+]], { T=Tee, _parent=_G }))
+      end)
+
+    end)
+
   end)
 
 
