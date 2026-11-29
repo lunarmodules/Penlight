@@ -119,7 +119,7 @@ Contributions are most welcome, please check the [contribution guidelines](CONTR
 
 ## Running tests
 
-Execute `lua run.lua tests` to run the tests. Execute `lua run.lua examples` to run examples.
+Execute `busted` to run the tests. Execute `lua run.lua examples` to run examples.
 
 ## History
 

@@ -576,7 +576,7 @@ in fact have a `_name` field.
 
 _Properties_ are a useful object-oriented pattern. We wish to control access to a
 field, but don't wish to force the user of the class to say `obj:get_field()`
-etc. This excerpt from `tests/test-class.lua` shows how it is done:
+etc. This excerpt from `spec/class_spec.lua` shows how it is done:
 
 
     local MyProps = class(class.properties)
