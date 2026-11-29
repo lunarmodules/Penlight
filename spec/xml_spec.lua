@@ -1,4 +1,193 @@
 local xml = require "pl.xml"
+local path = require "pl.path"
+local utils = require "pl.utils"
+
+-- we particularly want to test the built-in XML parser here, not lxp.lom
+local function parse(str)
+  return xml.parse(str, false, true)
+end
+
+-- Prosody stanza.lua style XML building
+local function new_children_doc()
+  return xml.new 'children' :
+    addtag 'child' :
+      addtag 'name' :
+        text 'alice' :
+        up() :
+      addtag 'age' :
+        text '5' :
+        up() :
+      addtag('toy', {type='fluffy'}) :
+        up() :
+      up() :
+    addtag 'child':
+      addtag 'name' :
+        text 'bob' :
+        up() :
+      addtag 'age' :
+        text '6' :
+        up() :
+      addtag('toy', {type='squeaky'})
+end
+
+-- Google Weather service results
+local JOBURG_XML = [[
+<?xml version="1.0"?>
+<xml_api_reply version='1'>
+  <weather module_id='0' tab_id='0' mobile_zipped='1' section='0' row='0' mobile_row='0'>
+    <forecast_information>
+      <city data='Johannesburg, Gauteng'/>
+      <postal_code data='Johannesburg,ZA'/>
+      <latitude_e6 data=''/>
+      <longitude_e6 data=''/>
+      <forecast_date data='2010-10-02'/>
+      <current_date_time data='2010-10-02 18:30:00 +0000'/>
+      <unit_system data='US'/>
+    </forecast_information>
+    <current_conditions>
+      <condition data='Clear'/>
+      <temp_f data='75'/>
+      <temp_c data='24'/>
+      <humidity data='Humidity: 19%'/>
+      <icon data='/ig/images/weather/sunny.gif'/>
+      <wind_condition data='Wind: NW at 7 mph'/>
+    </current_conditions>
+    <forecast_conditions>
+      <day_of_week data='Sat'/>
+      <low data='60'/>
+      <high data='89'/>
+      <icon data='/ig/images/weather/sunny.gif'/>
+      <condition data='Clear'/>
+    </forecast_conditions>
+    <forecast_conditions>
+      <day_of_week data='Sun'/>
+      <low data='53'/>
+      <high data='86'/>
+      <icon data='/ig/images/weather/sunny.gif'/>
+      <condition data='Clear'/>
+    </forecast_conditions>
+    <forecast_conditions>
+      <day_of_week data='Mon'/>
+      <low data='57'/>
+      <high data='87'/>
+      <icon data='/ig/images/weather/sunny.gif'/>
+      <condition data='Clear'/>
+    </forecast_conditions>
+    <forecast_conditions>
+      <day_of_week data='Tue'/>
+      <low data='60'/>
+      <high data='84'/>
+      <icon data='/ig/images/weather/sunny.gif'/>
+      <condition data='Clear'/>
+    </forecast_conditions>
+  </weather>
+</xml_api_reply>
+
+]]
+
+local CONFIG_XML = [[
+<config>
+    <alpha>1.3</alpha>
+    <beta>10</beta>
+    <name>bozo</name>
+</config>
+]]
+
+local CONFIG_TYPED_XML = [[
+<config>
+    <alpha type='number'>1.3</alpha>
+    <beta type='number'>10</beta>
+    <name type='string'>bozo</name>
+</config>
+]]
+
+local IMAGEMAGICK_XML = [[
+
+<configuremap>
+  <configure name="NAME" value="ImageMagick"/>
+  <configure name="LIB_VERSION" value="0x651"/>
+  <configure name="LIB_VERSION_NUMBER" value="6,5,1,3"/>
+  <configure name="RELEASE_DATE" value="2009-05-01"/>
+  <configure name="VERSION" value="6.5.1"/>
+  <configure name="CC" value="vs7"/>
+  <configure name="HOST" value="windows-unknown-linux-gnu"/>
+  <configure name="DELEGATES" value="bzlib freetype jpeg jp2 lcms png tiff x11 xml wmf zlib"/>
+  <configure name="COPYRIGHT" value="Copyright (C) 1999-2009 ImageMagick Studio LLC"/>
+  <configure name="WEBSITE" value="http://www.imagemagick.org"/>
+
+</configuremap>
+]]
+
+-- short excerpt from
+-- /usr/share/mobile-broadband-provider-info/serviceproviders.xml
+local SERVICEPROVIDERS_XML = [[
+<serviceproviders format="2.0">
+<country code="za">
+	<provider>
+		<name>Cell-c</name>
+		<gsm>
+			<network-id mcc="655" mnc="07"/>
+			<apn value="internet">
+				<username>Cellcis</username>
+				<dns>196.7.0.138</dns>
+				<dns>196.7.142.132</dns>
+			</apn>
+		</gsm>
+	</provider>
+	<provider>
+		<name>MTN</name>
+		<gsm>
+			<network-id mcc="655" mnc="10"/>
+			<apn value="internet">
+				<dns>196.11.240.241</dns>
+				<dns>209.212.97.1</dns>
+			</apn>
+		</gsm>
+	</provider>
+	<provider>
+		<name>Vodacom</name>
+		<gsm>
+			<network-id mcc="655" mnc="01"/>
+			<apn value="internet">
+				<dns>196.207.40.165</dns>
+				<dns>196.43.46.190</dns>
+			</apn>
+			<apn value="unrestricted">
+				<name>Unrestricted</name>
+				<dns>196.207.32.69</dns>
+				<dns>196.43.45.190</dns>
+			</apn>
+		</gsm>
+	</provider>
+	<provider>
+		<name>Virgin Mobile</name>
+		<gsm>
+			<apn value="vdata">
+				<dns>196.7.0.138</dns>
+				<dns>196.7.142.132</dns>
+			</apn>
+		</gsm>
+	</provider>
+</country>
+
+</serviceproviders>
+]]
+
+local PARAMS_XML = [[
+<!DOCTYPE xml>
+<params>
+<param>
+  <name>XXX</name>
+  <value></value>
+</param>
+<param>
+  <name>YYY</name>
+  <value>1</value>
+</param>
+</params>
+]]
+
+
 
 describe("xml", function()
 
@@ -35,8 +224,53 @@ describe("xml", function()
 
   describe("parse()", function()
 
-    pending("todo", function()
-      -- TODO: implement
+    local filename
+
+
+    after_each(function()
+      if filename then
+        os.remove(filename)
+        filename = nil
+      end
+    end)
+
+
+
+    it("parses a file by name", function()
+      filename = path.tmpname()
+      utils.writefile(filename, '<hello><world/></hello>')
+      local doc = xml.parse(filename, true, true)
+      assert.equal('table', type(doc))
+      assert.equal([[
+<?xml version='1.0'?>
+<hello>
+  <world/>
+</hello>]], xml.tostring(doc, '', '  ', nil, true))
+    end)
+
+
+    it("drops comments", function()
+      local doc = parse [[
+<hello>
+<!-- any <i>momentous</i> stuff here -->
+dolly
+</hello>
+]]
+      assert.equal([[
+<hello>
+dolly
+</hello>]], xml.tostring(doc))
+    end)
+
+
+    it("parses attribute names with underscores", function()
+      local doc = parse [[
+<hello>
+    <tag my_attribute='my_value'>dolly</tag>
+</hello>
+]]
+      assert.equal([[
+<hello><tag my_attribute='my_value'>dolly</tag></hello>]], xml.tostring(doc))
     end)
 
   end)
@@ -130,6 +364,16 @@ describe("xml", function()
       local parent, child = xml.tags(" mom , kid " )
       local doc = parent {child 'Bob', child 'Annie'}
       assert.equal("<mom><kid>Bob</kid><kid>Annie</kid></mom>", doc:tostring())
+    end)
+
+
+    it("builds documents equal to stanza-style built ones", function()
+      local children, child, toy, name, age = xml.tags 'children, child, toy, name, age'
+      local d1 = children {
+        child {name 'alice', age '5', toy {type='fluffy'}},
+        child {name 'bob', age '6', toy {type='squeaky'}}
+      }
+      assert.is_true(xml.compare(new_children_doc(), d1))
     end)
 
   end)
@@ -306,8 +550,18 @@ describe("xml", function()
 
   describe("subst()", function()
 
-    pending("todo", function()
-      -- TODO: implement
+    it("converts Lua data to a document using a template", function()
+      local children, child, toy, name, age = xml.tags 'children, child, toy, name, age'
+      local d1 = children {
+        child {name 'alice', age '5', toy {type='fluffy'}},
+        child {name 'bob', age '6', toy {type='squeaky'}}
+      }
+      local templ = child {name '$name', age '$age', toy{type='$toy'}}
+      local d2 = children(templ:subst{
+        {name='alice', age='5', toy='fluffy'},
+        {name='bob', age='6', toy='squeaky'}
+      })
+      assert.is_true(xml.compare(d1, d2))
     end)
 
   end)
@@ -335,8 +589,61 @@ describe("xml", function()
 
   describe("tostring()", function()
 
-    pending("todo still...", function()
-      -- TODO: implement
+    it("renders a chained-built document", function()
+      local d = xml.new 'top' : addtag 'child' : text 'alice' : up() : addtag 'child' : text 'bob'
+      assert.equal("<top><child>alice</child><child>bob</child></top>", xml.tostring(d))
+    end)
+
+
+    it("renders with indentation", function()
+      assert.equal([[
+
+<children>
+  <child>
+    <name>alice</name>
+    <age>5</age>
+    <toy type='fluffy'/>
+  </child>
+  <child>
+    <name>bob</name>
+    <age>6</age>
+    <toy type='squeaky'/>
+  </child>
+</children>]], xml.tostring(new_children_doc(), '', '  '))
+    end)
+
+
+    it("renders a template with an initial indent", function()
+      local SP, country, provider, gsm, apn, dns = xml.tags 'serviceprovider, country, provider, gsm, apn, dns'
+      local name = xml.tags 'name'
+      local t = SP{country{code="$country", provider{
+        name '$name', gsm{apn {value="$apn", dns '196.43.46.190'}}
+      }}}
+      assert.equal([[
+
+ <serviceprovider>
+   <country code='$country'>
+     <provider>
+       <name>$name</name>
+       <gsm>
+         <apn value='$apn'>
+           <dns>196.43.46.190</dns>
+         </apn>
+       </gsm>
+     </provider>
+   </country>
+ </serviceprovider>]], xml.tostring(t, ' ', '  '))
+    end)
+
+
+    it("renders attributes in the order of the array part", function()
+      local doc = xml.new('AttrList', {
+        Attr3 = "Value3",
+        Attr1 = "Value1",
+        Attr2 = "Value2",
+        [1] = 'Attr1', [2] = 'Attr2', [3] = 'Attr3'
+      })
+      assert.equal("<AttrList Attr1='Value1' Attr2='Value2' Attr3='Value3'/>", xml.tostring(doc))
     end)
 
   end)
@@ -1165,8 +1472,49 @@ describe("xml", function()
 
   describe("parsehtml()", function()
 
-    pending("to be deprecated...", function()
-      -- TODO: implement
+    it("accepts unquoted attributes, uppercase and self-closing tags", function()
+      local doc = xml.parsehtml [[
+<BODY a=1>
+Hello dolly<br>
+HTML is <b>slack</b><br>
+</BODY>
+]]
+      assert.equal([[
+<body a='1'>
+Hello dolly<br/>
+HTML is <b>slack</b><br/></body>]], xml.tostring(doc))
+    end)
+
+
+    it("skips doctype and comments", function()
+      local doc = xml.parsehtml [[
+<!DOCTYPE html>
+<html lang=en>
+<head><!--head man-->
+</head>
+<body>
+</body>
+</html>
+]]
+      assert.equal("<html lang='en'><head/><body/></html>", xml.tostring(doc))
+    end)
+
+
+    it("parses scripts containing '<'", function()
+      -- note that HTML mode currently barfs if there isn't whitespace around things
+      -- like '<' and '>' in scripts.
+      local doc = xml.parsehtml [[
+<html>
+<head>
+<script>function less(a,b) { return a < b; }</script>
+</head>
+<body>
+<h2>hello dammit</h2>
+</body>
+</html>
+]]
+      local script = doc:get_elements_with_name 'script'
+      assert.equal('function less(a,b) { return a < b; }', script[1]:get_text())
     end)
 
   end)
@@ -1185,8 +1533,199 @@ describe("xml", function()
 
   describe("match()", function()
 
-    pending("figure out what it does...", function()
-      -- TODO: implement
+    it("captures named values", function()
+      local d = parse(JOBURG_XML)
+      local res = d:match [[
+  <weather>
+    <current_conditions>
+      <condition data='$condition'/>
+      <temp_c data='$temp'/>
+    </current_conditions>
+  </weather>
+]]
+      assert.same({
+        condition = "Clear",
+        temp = "24",
+      }, res)
+    end)
+
+
+    it("captures repeated elements as a list", function()
+      local d = parse(JOBURG_XML)
+      local res = d:match [[
+  <weather>
+    {{<forecast_conditions>
+      <day_of_week data='$day'/>
+      <low data='$low'/>
+      <high data='$high'/>
+      <condition data='$condition'/>
+    </forecast_conditions>}}
+  </weather>
+]]
+      assert.same({
+        { low = "60", high = "89", day = "Sat", condition = "Clear" },
+        { low = "53", high = "86", day = "Sun", condition = "Clear" },
+        { low = "57", high = "87", day = "Mon", condition = "Clear" },
+        { low = "60", high = "84", day = "Tue", condition = "Clear" },
+      }, res)
+    end)
+
+
+    it("captures wildcard tag names by name", function()
+      -- can match against wildcard tag names (end with -)
+      local d = assert(parse(CONFIG_XML))
+      local res = d:match [[
+<config>
+    {{<key->$value</key->}}
+</config>
+]]
+      assert.same({
+        {key="alpha", value = "1.3"},
+        {key="beta", value = "10"},
+        {key="name",value = "bozo"},
+      }, res)
+    end)
+
+
+    it("captures wildcard tag names by numerical index", function()
+      local d = assert(parse(CONFIG_XML))
+      local res = d:match [[
+<config>
+    {{<1->$2</1->}}
+</config>
+]]
+      assert.same({
+        {"alpha","1.3"},
+        {"beta","10"},
+        {"name","bozo"},
+      }, res)
+    end)
+
+
+    it("uses '_' as the key of the captured table", function()
+      local d = assert(parse(CONFIG_XML))
+      local res = d:match [[
+<config>
+    {{<_->$1</_->}}
+</config>
+]]
+      assert.same({
+        alpha = {"1.3"},
+        beta = {"10"},
+        name = {"bozo"},
+      }, res)
+    end)
+
+
+    it("collapses a capture at index 0 to its value", function()
+      local d = assert(parse(CONFIG_XML))
+      local res = d:match [[
+<config>
+    {{<_->$0</_->}}
+</config>
+]]
+      assert.same({
+        alpha = "1.3",
+        name = "bozo",
+        beta = "10"
+      }, res)
+    end)
+
+
+    it("captures attributes of wildcard tags", function()
+      local d = assert(parse(CONFIG_TYPED_XML))
+      local res = d:match [[
+<config>
+    {{<_- type='$1'>$2</_->}}
+</config>
+]]
+      assert.same({
+        alpha = {"number","1.3"},
+        beta = {"number","10"},
+        name = {"string","bozo"},
+      }, res)
+    end)
+
+
+    it("captures attributes as key and value", function()
+      local d = assert(parse(IMAGEMAGICK_XML))
+      local res = d:match [[
+<configuremap>
+   {{<configure name="$_" value="$0"/>}}
+</configuremap>
+]]
+      assert.same({
+        HOST = "windows-unknown-linux-gnu",
+        COPYRIGHT = "Copyright (C) 1999-2009 ImageMagick Studio LLC",
+        NAME = "ImageMagick",
+        LIB_VERSION = "0x651",
+        VERSION = "6.5.1",
+        RELEASE_DATE = "2009-05-01",
+        WEBSITE = "http://www.imagemagick.org",
+        LIB_VERSION_NUMBER = "6,5,1,3",
+        CC = "vs7",
+        DELEGATES = "bzlib freetype jpeg jp2 lcms png tiff x11 xml wmf zlib"
+      }, res)
+    end)
+
+
+    it("captures nested repetitions", function()
+      local d = parse(SERVICEPROVIDERS_XML)
+      local res = d:match [[
+    <serviceproviders>
+    {{<country code="$_">
+        {{<provider>
+            <name>$0</name>
+        </provider>}}
+    </country>}}
+    </serviceproviders>
+]]
+      assert.same({
+        za = {
+          "Cell-c",
+          "MTN",
+          "Vodacom",
+          "Virgin Mobile"
+        }
+      }, res)
+    end)
+
+
+    it("captures values from the first matching nested path", function()
+      local d = parse(SERVICEPROVIDERS_XML)
+      local res = d:match [[
+<serviceproviders>
+ <country code="$country">
+   <provider>
+     <name>$name</name>
+     <gsm>
+      <apn value="$apn">
+         <dns>196.43.46.190</dns>
+      </apn>
+     </gsm>
+   </provider>
+ </country>
+</serviceproviders>
+]]
+      assert.same({
+        name = "Vodacom",
+        country = "za",
+        apn = "internet"
+      }, res)
+    end)
+
+
+    it("captures empty element text as an empty string", function()
+      local d = parse(PARAMS_XML)
+      local res = d:match [[
+<params>
+{{<param>
+    <name>$_</name>
+    <value>$0</value>
+</param>}}
+</params>
+]]
+      assert.same({XXX = '', YYY = '1'}, res)
     end)
 
   end)
