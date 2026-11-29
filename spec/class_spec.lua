@@ -84,6 +84,35 @@ describe("pl.class", function()
     end)
 
 
+    it("calls the nearest ancestor constructor with super()", function()
+      local P = class()
+      function P:_init()
+        self.init_chain = "P"
+      end
+      local Q = class(P)
+      local R = class(Q)
+      function R:_init()
+        self:super()
+        self.init_chain = self.init_chain .. "R"
+      end
+      local S = class(R)
+      local T = class(S)
+      function T:_init()
+        self:super()
+        self.init_chain = self.init_chain .. "T"
+      end
+      local U = class(T)
+      local V = class(U)
+      function V:_init()
+        self:super()
+        self.init_chain = self.init_chain .. "V"
+      end
+
+      local i = V()
+      assert.equal("PRTV", i.init_chain)
+    end)
+
+
     it("errors when super() is called without a base constructor", function()
       local G = class() -- class with no init
 
