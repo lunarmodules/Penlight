@@ -275,6 +275,7 @@ describe("stringx", function()
     assert.equal(long, trim(long))
   end)
 
+
   it("splitv()", function()
     -- is actually 'utils.splitv'
     assert.same({"hello", "dolly"}, {stringx.splitv("hello dolly")})
@@ -336,6 +337,7 @@ describe("stringx", function()
 ]], stringx.indent("easy\n\nenough!", 2 ,'*'))
     end)
 
+
     it("appends a newline if not present", function()
       assert.equal("  hello\n  world\n", stringx.indent("hello\nworld", 2))
       assert.equal("  hello\n  world\n", stringx.indent("hello\nworld\n", 2))
@@ -359,6 +361,7 @@ three
 ]])
     end)
 
+
     it("removes prefixed whitespace, retains structure", function()
       assert.equal([[
   one
@@ -375,13 +378,13 @@ three
 ]])
     end)
 
+
     it("appends a newline if not present", function()
       assert.equal("hello\nworld\n", stringx.dedent("  hello\n  world"))
       assert.equal("hello\nworld\n", stringx.dedent("  hello\n  world\n"))
     end)
 
   end)
-
 
 
 
@@ -394,6 +397,7 @@ three
       }, stringx.wrap("abc def", 2))
     end)
 
+
     it("wraps width at limit", function()
       assert.same({
         "abc",
@@ -405,14 +409,17 @@ three
       }, stringx.wrap("a c d f", 3))
     end)
 
+
     it("wraps single letters", function()
       assert.same({"a"}, stringx.wrap("a"))
     end)
+
 
     it("wraps empty strings", function()
       assert.same({""}, stringx.wrap(""))
       assert.same({""}, stringx.wrap("    "))
     end)
+
 
     it("handles leading/trailing whitespace", function()
       assert.same({"hello"}, stringx.wrap("     hello     ", 10))
@@ -420,14 +427,17 @@ three
       assert.same({"he", "ll", "o"}, stringx.wrap("     hello     ", 2, true))
     end)
 
+
     it("handles line-breaks", function()
       assert.same({"Hello", "Dolly"}, stringx.wrap("Hello\nDolly", 10))
       assert.same({"Hello Dolly"}, stringx.wrap("Hello\nDolly", 20))
     end)
 
+
     it("doesn't split on accented characters", function()
       assert.same({"àbcdéfghîj"}, stringx.wrap("àbcdéfghîj"))
     end)
+
 
     it("word-wraps a text", function()
       -- local binstring = require("luassert.formatters.binarystring")
@@ -485,6 +495,7 @@ hello "world" 'this' -is- a bb      ccc dddd test... but wouldn't it pass??? fin
         "word-that-can-be-broken",
       }, stringx.wrap(t, 3))
     end)
+
 
     it("generic wrap test, with overflow breaking", function()
       local t = [[
@@ -705,6 +716,7 @@ end
     setup(function()
       stringx.format_operator()
     end)
+
 
 
     it("handles plain substitutions", function()

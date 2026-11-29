@@ -809,6 +809,7 @@ describe("xml", function()
       assert.same("onethree", doc:get_text())
     end)
 
+
     it("returns empty string if no text", function()
       local doc = xml.new("main")
       doc:add_child(xml.elem "two")

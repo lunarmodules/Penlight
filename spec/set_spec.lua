@@ -16,9 +16,12 @@ describe("pl.Set", function ()
     assert.is.same({ true, true }, s1_2)
   end)
 
+
   it("should produce identical sets for any ordered input", function ()
     assert.is.same(s1_2, s2_1)
   end)
+
+
 
   describe("should have an operator for", function ()
 
@@ -27,18 +30,22 @@ describe("pl.Set", function ()
       assert.is.same(s1_2_3, s1_2 + 3)
     end)
 
+
     it("intersection", function ()
       assert.is.same(s2, s1_2 * s2_3)
     end)
+
 
     it("difference", function ()
       assert.is.same(s2_1, s1_2_3 - s3)
       assert.is.same(s2_3, s1_2_3 - 1)
     end)
 
+
     it("symmetric difference", function ()
       assert.is.same(s1_3, s1_2 ^ s2_3)
     end)
+
 
     it("tostring", function ()
       -- Cannot test multi-entry sets because of non-deterministic key order
@@ -47,12 +54,15 @@ describe("pl.Set", function ()
 
   end)
 
+
+
   describe("should provide functions", function ()
 
     it("isempty", function ()
       assert.is.truthy(Set.isempty(s))
       assert.is.falsy(Set.isempty(s3))
     end)
+
 
     it("set", function ()
       local m = Set()
@@ -64,6 +74,8 @@ describe("pl.Set", function ()
 
   end)
 
+
+
   describe("should have a comparison operator for", function ()
 
     it("supersets/subsets than", function ()
@@ -73,6 +85,7 @@ describe("pl.Set", function ()
       assert.is.truthy(s1_2 < s1_2_3)
       assert.is.falsy(s1_2_3 < s1_2)
     end)
+
 
     it("equality", function ()
       assert.is.truthy(s1_2 == s2_1)

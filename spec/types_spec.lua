@@ -27,6 +27,7 @@ describe("pl.types", function ()
       assert.is_false(types.is_type(m, "OrderedMap"))
     end)
 
+
     it("checks exact metatable equality", function ()
       local mt = {}
       local other_mt = {}
@@ -38,6 +39,7 @@ describe("pl.types", function ()
       assert.is_false(types.is_type("hello", mt))
     end)
 
+
     it("matches direct Penlight classes", function ()
       local m = OrderedMap()
       local l = List()
@@ -46,6 +48,7 @@ describe("pl.types", function ()
       assert.is_true(types.is_type(l, List))
       assert.is_false(types.is_type(m, List))
     end)
+
 
     it("does not detect inheritance unlike Class:class_of and obj:is_a", function ()
       local m = OrderedMap()
@@ -79,6 +82,8 @@ describe("pl.types", function ()
 
   end)
 
+
+
   describe("type()", function ()
 
     it("returns type names for primitives, files, and metatables", function ()
@@ -92,6 +97,8 @@ describe("pl.types", function ()
 
   end)
 
+
+
   describe("is_integer()", function ()
 
     it("identifies integers and non-integers", function ()
@@ -101,6 +108,8 @@ describe("pl.types", function ()
     end)
 
   end)
+
+
 
   describe("is_empty()", function ()
 
@@ -114,6 +123,8 @@ describe("pl.types", function ()
     end)
 
   end)
+
+
 
   describe("to_bool()", function ()
 

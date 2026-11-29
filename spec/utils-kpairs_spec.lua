@@ -3,11 +3,13 @@ local utils = require("pl.utils")
 describe("pl.utils", function ()
 
   describe("kpairs", function ()
+
     local kpairs
 
     before_each(function()
       kpairs = utils.kpairs
     end)
+
 
 
     it("iterates over non-integers", function()

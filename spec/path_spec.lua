@@ -33,6 +33,7 @@ describe("pl.path", function()
     path = require "pl.path"
   end)
 
+
   after_each(function()
     package.loaded["pl.path"] = nil
     os.getenv = old_get_env         -- luacheck: ignore

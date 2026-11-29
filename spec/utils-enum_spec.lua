@@ -1,11 +1,13 @@
 describe("pl.utils", function ()
 
   describe("enum()", function ()
+
     local enum, t
 
     before_each(function()
       enum = require("pl.utils").enum
     end)
+
 
 
     describe("creating", function()
@@ -122,6 +124,7 @@ describe("pl.utils", function ()
       end)
 
 
+
       it("errors on unknown values", function()
         assert.has.error(function()
           print(t.four)
@@ -152,6 +155,7 @@ describe("pl.utils", function ()
       before_each(function()
         t = enum("ONE", "two", "THREE")
       end)
+
 
 
       it("returns error on unknown values", function()
