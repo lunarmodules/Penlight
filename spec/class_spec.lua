@@ -224,4 +224,68 @@ describe("pl.class", function()
 
   end)
 
+
+
+  describe("classes defined in a module", function()
+
+    local old_path
+    local animal
+    local fido, felix, leo
+
+
+
+    setup(function()
+      old_path = package.path
+      package.path = "./spec/fixtures/lua/?.lua;" .. package.path
+      animal = require "animal"
+    end)
+
+
+    teardown(function()
+      package.path = old_path
+      package.loaded.animal = nil
+      rawset(_G, "animal", nil) -- set by 'module' on Lua 5.1
+    end)
+
+
+    before_each(function()
+      fido = animal.Dog('Fido')
+      felix = animal.Cat('Felix', 'Tabby')
+      leo = animal.Lion('Leo', 'African')
+    end)
+
+
+
+    it("dispatches overridden methods", function()
+      assert.equal('bark', fido:speak())
+      assert.equal('meow', felix:speak())
+      assert.equal('roar', leo:speak())
+    end)
+
+
+    it("uses an inherited __tostring metamethod", function()
+      assert.equal('Leo: roar', tostring(leo))
+    end)
+
+
+    it("handles unknown methods with catch()", function()
+      assert.error_matches(function() leo:circus_act() end, "no such method circus_act")
+    end)
+
+
+    it("checks the class hierarchy with is_a()", function()
+      assert.is_true(leo:is_a(animal.Animal))
+      assert.is_false(leo:is_a(animal.Dog))
+      assert.is_true(leo:is_a(animal.Cat))
+    end)
+
+
+    it("checks the class hierarchy with class_of()", function()
+      assert.is_false(animal.Dog:class_of(leo))
+      assert.is_true(animal.Cat:class_of(leo))
+      assert.is_true(animal.Lion:class_of(leo))
+    end)
+
+  end)
+
 end)
