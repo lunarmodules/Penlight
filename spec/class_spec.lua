@@ -1,3 +1,13 @@
+-- compares two lists of numbers, each element within the given tolerance
+local function assert_near_list(expected, actual, tolerance)
+  assert.equal(#expected, #actual)
+  for i = 1, #expected do
+    assert.near(expected[i], actual[i], tolerance)
+  end
+end
+
+
+
 describe("pl.class", function()
 
   local class
@@ -343,6 +353,165 @@ describe("pl.class", function()
       assert.is_false(animal.Dog:class_of(leo))
       assert.is_true(animal.Cat:class_of(leo))
       assert.is_true(animal.Lion:class_of(leo))
+    end)
+
+  end)
+
+
+
+  describe("operator overloading on a derived List", function()
+
+    local env
+    local operator, types, List
+    local Vector, Strings
+    local v, u
+
+
+
+    setup(function()
+      env = require("pl.compat").getfenv(1)
+      operator = require "pl.operator"
+      types = require "pl.types"
+      List = require "pl.List"
+      local klass = require "pl.class"
+
+      Vector = klass.Vector(List)
+
+      function Vector.range(x1, x2, delta)
+        return Vector(List.range(x1, x2, delta))
+      end
+
+      local function vbinop(op, v1, v2, scalar)
+        if not Vector:class_of(v1) then
+          v2, v1 = v1, v2
+        end
+        if type(v2) ~= 'table' then
+          return v1:map(op, v2)
+        else
+          if scalar then error("operation not permitted on two vectors", 3) end
+          if #v1 ~= #v2 then error("vectors have different lengths", 3) end
+          return v1:map2(op, v2)
+        end
+      end
+
+      function Vector.__add(v1, v2)
+        return vbinop(operator.add, v1, v2)
+      end
+
+      function Vector.__sub(v1, v2)
+        return vbinop(operator.sub, v1, v2)
+      end
+
+      function Vector.__mul(v1, v2)
+        return vbinop(operator.mul, v1, v2, true)
+      end
+
+      function Vector.__div(v1, v2)
+        return vbinop(operator.div, v1, v2, true)
+      end
+
+      function Vector.__unm(x)
+        return x:map(operator.unm)
+      end
+
+      Vector:catch(List.default_map_with(math))
+
+      Strings = klass.Strings(List)
+      Strings:catch(List.default_map_with(string))
+    end)
+
+
+    teardown(function()
+      rawset(env, "Vector", nil)
+      rawset(env, "Strings", nil)
+    end)
+
+
+    before_each(function()
+      v = Vector()
+      v:append(10)
+      v:append(20)
+      u = Vector{1,2}
+    end)
+
+
+
+    it("creates instances of the derived class", function()
+      local x = Vector()
+      assert.is_true(x:is_a(Vector))
+      assert.is_true(Vector:class_of(x))
+    end)
+
+
+    it("applies arithmetic metamethods", function()
+      assert.same(v + 1, 1 + v)
+      assert.same({11,22}, v + u)
+      assert.same({9,18}, v - u)
+      assert.same({9,19}, v - 1)
+      assert.same({20,40}, 2 * v)
+      assert.same({21,42}, 2*v + u)
+      assert.same({-10,-20}, -v)
+    end)
+
+
+    it("returns the derived class from inherited methods", function()
+      -- covariance: the inherited Vector.map returns a Vector
+      assert.same({21,42}, List{1,2} + v:map '2*_')
+
+      -- Vector.slice returns the Right Thing due to covariance
+      assert_near_list({1,1.1,1.2}, Vector.range(0,1,0.1):slice(1,3) + 1, 1e-8)
+
+      -- concatenating two Vectors returns another vector (covariance again)
+      -- note the operator precedence here...
+      local R = Vector.range
+      assert_near_list(
+        {1,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9,2,2.2,2.4,2.6,2.8,3},
+        (R(0,1,0.1) .. R(1.2,2,0.2)) + 1,
+        1e-8)
+    end)
+
+
+    it("transforms in place", function()
+      u:transform '_+1'
+      assert.same({2,3}, u)
+    end)
+
+
+    it("maps with a function", function()
+      assert_near_list(
+        {0,0.0998,0.1986,0.2955,0.3894,0.4794,0.5646,0.6442,0.7173,0.7833,0.8414},
+        Vector.range(0,1,0.1):map(math.sin),
+        0.001)
+    end)
+
+
+    it("delegates unknown methods with catch()", function()
+      -- unknown Vector methods are assumed to be math.* functions
+      assert.same(Vector.range(1,4), Vector{-1,2,3,-4}:abs())
+
+      local ls = Strings{'one','two','three'}
+      assert.same({'ONE','TWO','THREE'}, ls:upper())
+      assert.same({'on','tw','th'}, ls:sub(1,2))
+    end)
+
+
+    it("returns the derived class from map()", function()
+      -- all map operations on specialized lists
+      -- results in another list of that type! This isn't necessarily
+      -- what you want.
+      local ls = Strings{'one','two','three'}
+      local sizes = ls:map '#'
+      assert.same({3,3,5}, sizes)
+      assert.equal('Strings', types.type(sizes))
+      assert.is_true(sizes:is_a(Strings))
+    end)
+
+
+    it("casts to another class with cast()", function()
+      local ls = Strings{'one','two','three'}
+      local sizes = Vector:cast(ls:map '#')
+      assert.equal('Vector', types.type(sizes))
+      assert.same({4,4,6}, sizes + 1)
     end)
 
   end)
