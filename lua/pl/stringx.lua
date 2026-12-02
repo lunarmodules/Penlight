@@ -539,7 +539,8 @@ function stringx.dedent (s)
   assert_arg(1,s,'string')
   local lst = usplit(s,'\n')
   if #lst>0 then
-    local ind_size = math.huge
+    -- A position past every line removes all indentation if no line has text.
+    local ind_size = #s + 1
     for i, line in ipairs(lst) do
       local i1, i2 = lst[i]:find('^%s*[^%s]')
       if i1 and i2 < ind_size then
