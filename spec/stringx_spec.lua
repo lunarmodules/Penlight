@@ -384,6 +384,7 @@ three
       assert.equal("\n\n", stringx.dedent("  \n\t"))
     end)
 
+
     it("appends a newline if not present", function()
       assert.equal("hello\nworld\n", stringx.dedent("  hello\n  world"))
       assert.equal("hello\nworld\n", stringx.dedent("  hello\n  world\n"))
