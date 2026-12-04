@@ -350,6 +350,7 @@ end
 -- @param pred a boolean function; may take two arguments
 -- @param arg optional argument to pass to function.
 function seq.filter (iter,pred,arg)
+    iter = default_iter(iter)
     pred = function_arg(2,pred)
     return function ()
         local v1,v2
@@ -397,6 +398,7 @@ end
 -- @param iter a sequence of one or more values
 -- @param n number of items to skip
 function seq.skip (iter,n)
+    iter = default_iter(iter)
     n = n or 1
     for i = 1,n do
         if iter() == nil then return list{} end

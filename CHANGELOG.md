@@ -7,6 +7,8 @@ deprecation policy.
 see [CONTRIBUTING.md](CONTRIBUTING.md#release-instructions-for-a-new-version) for release instructions
 
 ## x.x.x (unreleased)
+ - fix(seq): `filter` and `skip` failed when given a plain table instead of an
+   iterator, unlike the other sequence functions
  - fix(stringx): handle whitespace-only input to `dedent`
  - docs(types): clarify that `types.is_type` checks exact metatable equality
    without inheritance and point to `Class:class_of` and `obj:is_a`
