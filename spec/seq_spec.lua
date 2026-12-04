@@ -53,6 +53,11 @@ describe("pl.seq", function()
 
   describe("filter()", function()
 
+    it("accepts a plain table", function()
+      assert.same({1,10,2}, seq.copy(seq.filter({1,-2,10,-1,2}, '>', 0)))
+    end)
+
+
     it("filters using greater_than()", function()
       assert.same({20,15}, seq.copy(seq.filter(seq.list{10,20,5,15},seq.greater_than(10))))
     end)
@@ -212,6 +217,12 @@ describe("pl.seq", function()
 
     it("returns an empty sequence when skipping past the end", function()
       assert.same({}, seq{'one','two','three'}:skip(4):copy())
+    end)
+
+
+    it("accepts a plain table", function()
+      assert.same({'two','three'}, seq.copy(seq.skip({'one','two','three'}, 1)))
+      assert.same({}, seq.copy(seq.skip({'one','two','three'}, 4)))
     end)
 
   end)
