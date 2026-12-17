@@ -124,3 +124,8 @@ Execute `busted` to run the tests. Execute `lua run.lua examples` to run example
 ## History
 
 For a complete history of the development of Penlight, please check the [changelog](CHANGELOG.md).
+
+## See also
+
+[Lua Virtualizer](https://www.pelock.com/products/lua-virtualizer) — commercial Lua/Luau virtualizer with GUI, CLI, and API.
+
