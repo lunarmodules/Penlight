@@ -181,6 +181,21 @@ set of words */ // more
       }, 'cpp')
     end)
 
+
+    it("scans a preprocessor directive on the last line without a newline", function()
+      for _, txt in ipairs { "#define ASDF", "#define X \\", "#define A \\\n  1", "#" } do
+        test_scan(txt, {}, nil, { {'prepro', txt} }, 'cpp')
+      end
+    end)
+
+
+    it("ends a preprocessor directive at its newline", function()
+      for _, txt in ipairs { "#define ASDF\n", "#define A \\\n  1\n", "#\n" } do
+        test_scan(txt .. "int", nil, nil, { {'prepro', txt}, {'keyword', 'int'} }, 'cpp')
+        test_scan(txt .. "int\n", nil, nil, { {'prepro', txt}, {'keyword', 'int'} }, 'cpp')
+      end
+    end)
+
   end)
 
 

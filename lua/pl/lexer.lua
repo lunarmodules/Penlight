@@ -50,7 +50,9 @@ local STRING3 = [[^(['"]).-[^\](\*)%2%1]]
 local CHAR1 = "^''"
 local CHAR2 = [[^'(\*)%1']]
 local CHAR3 = [[^'.-[^\](\*)%1']]
+local PREPRO_NULL = '^#\n' -- PREPRO needs a character before the newline
 local PREPRO = '^#.-[^\\]\n'
+local PREPRO_EOF = '^#.*$' -- last line without a newline, tried after PREPRO
 
 local plain_matches,lua_matches,cpp_matches,lua_keyword,cpp_keyword
 
@@ -392,7 +394,9 @@ function lexer.cpp(s,filter,options)
     if not cpp_matches then
         cpp_matches = {
             {WSPACE,wsdump},
+            {PREPRO_NULL,pdump},
             {PREPRO,pdump},
+            {PREPRO_EOF,pdump},
             {NUMBER3,ndump},
             {IDEN,cpp_vdump},
             {NUMBER4,ndump},
