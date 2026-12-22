@@ -16,6 +16,9 @@ see [CONTRIBUTING.md](CONTRIBUTING.md#release-instructions-for-a-new-version) fo
  - fix(lapp): flags without a description were not always recognized, and a
    one character description was appended to the flag name
    [#241](https://github.com/lunarmodules/Penlight/issues/241)
+ - fix(lexer): `cpp` did not recognize a preprocessor directive on the last
+   line without a newline, and a lone `#` took the line after it as well
+   [#450](https://github.com/lunarmodules/Penlight/issues/450)
  - docs(Set): document that sets have no methods (`myset:values()` does not
    work), since elements are stored as keys and would shadow them
    [#524](https://github.com/lunarmodules/Penlight/issues/524)
