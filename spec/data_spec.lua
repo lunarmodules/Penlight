@@ -129,6 +129,14 @@ describe("pl.data", function()
       }, d)
     end)
 
+
+    it("reads doubled quotes in quoted CSV fields as a single quote", function()
+      local d = data.read(stringio.open 'Name,Size\n"a ""big"", red one",1\n"""x""",2\n"",3\n', {csv=true})
+      assert.same({'a "big", red one', 1}, d[1])
+      assert.same({'"x"', 2}, d[2])
+      assert.same({'', 3}, d[3])
+    end)
+
   end)
 
 

@@ -7,6 +7,9 @@ deprecation policy.
 see [CONTRIBUTING.md](CONTRIBUTING.md#release-instructions-for-a-new-version) for release instructions
 
 ## x.x.x (unreleased)
+ - fix(data): in CSV mode, `read` dropped doubled quotes (`""`) inside quoted
+   fields instead of reading them as one quote, and left an empty quoted field
+   as `""`
  - fix(stringx): handle whitespace-only input to `dedent`
  - docs(types): clarify that `types.is_type` checks exact metatable equality
    without inheritance and point to `Class:class_of` and `obj:is_a`
