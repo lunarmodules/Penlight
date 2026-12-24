@@ -53,17 +53,45 @@ local function map(fun,t)
     return res
 end
 
+-- CSV fields may be double-quoted, and then may contain commas and
+-- quotes, which are written doubled (`"a ""quoted"" word"`). Strip the
+-- surrounding quotes, and hide commas and escaped quotes inside quoted
+-- fields from the splitter by replacing them with '\001' and '\002'.
+local function mask_csv_quotes(line)
+    local res, i, masked = {}, 1, false
+    while true do
+        local q1 = line:find('"',i,true)
+        if not q1 then break end
+        local parts, j = {}, q1 + 1
+        local q2
+        while true do
+            q2 = line:find('"',j,true)
+            if not q2 then break end
+            append(parts,line:sub(j,q2-1))
+            if line:sub(q2+1,q2+1) ~= '"' then break end
+            append(parts,'\002')
+            j = q2 + 2
+        end
+        if not q2 then break end -- unbalanced quote: leave the rest alone
+        append(res,line:sub(i,q1-1))
+        append(res,(concat(parts):gsub(',','\001')))
+        masked = true
+        i = q2 + 1
+    end
+    append(res,line:sub(i))
+    return concat(res), masked
+end
+
+local function unmask_csv_quotes(s)
+    return (s:gsub('\001',','):gsub('\002','"'))
+end
+
 local function split(line,delim,csv,n)
     local massage
-    -- CSV fields may be double-quoted and may contain commas!
     if csv and line:match '"' then
-        line = line:gsub('"([^"]+)"',function(str)
-            local s,cnt = str:gsub(',','\001')
-            if cnt > 0 then massage = true end
-            return s
-        end)
+        line, massage = mask_csv_quotes(line)
         if massage then
-            massage = function(s) return (s:gsub('\001',',')) end
+            massage = unmask_csv_quotes
         end
     end
     local res = (usplit(line,delim,false,n))
@@ -200,7 +228,8 @@ end
 -- @int cnfg.numfields indices of columns known to be numbers
 -- @bool cnfg.last_field_collect only split as many fields as fieldnames.
 -- @int cnfg.thousands_dot thousands separator in Excel CSV is '.'
--- @bool cnfg.csv fields may be double-quoted and contain commas;
+-- @bool cnfg.csv fields may be double-quoted and contain commas, and
+-- quotes written doubled (`""`);
 -- Also, empty fields are considered to be equivalent to zero.
 -- @return `data` object, or `nil`
 -- @return error message. May be a file error, 'not a file-like object'
