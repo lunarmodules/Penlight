@@ -492,6 +492,9 @@ end
 --- Replace a starting '~' with the user's home directory.
 -- In windows, if HOME isn't set, then USERPROFILE is used in preference to
 -- HOMEDRIVE HOMEPATH. This is guaranteed to be writeable on all versions of Windows.
+-- Only a `~` on its own or followed by a separator is replaced; a path such as
+-- `~otheruser/file` is returned unchanged, since other users' home directories
+-- cannot be looked up.
 -- @string P A file path
 -- @treturn[1] string The file path with the `~` prefix substituted, or the input path if it had no prefix.
 -- @treturn[2] nil
@@ -499,6 +502,10 @@ end
 function path.expanduser(P)
     assert_string(1,P)
     if P:sub(1,1) ~= '~' then
+        return P
+    end
+    local after_tilde = sub(P,2,2)
+    if after_tilde ~= '' and not seps[after_tilde] then
         return P
     end
 
