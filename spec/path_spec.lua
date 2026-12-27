@@ -56,6 +56,23 @@ describe("pl.path", function()
     end)
 
 
+    it("should expand ~ on its own", function()
+      mock_envs = {
+        HOME = "/home/user",
+      }
+      assert.equal("/home/user", path.expanduser("~"))
+    end)
+
+
+    it("should not expand ~ that starts a name, such as ~otheruser", function()
+      mock_envs = {
+        HOME = "/home/user",
+      }
+      assert.equal("~otheruser/file", path.expanduser("~otheruser/file"))
+      assert.equal("~file", path.expanduser("~file"))
+    end)
+
+
     nix_it("returns an error if expansion fails: HOME not set", function()
       mock_envs = {}
       assert.same(

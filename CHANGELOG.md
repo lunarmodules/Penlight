@@ -7,6 +7,8 @@ deprecation policy.
 see [CONTRIBUTING.md](CONTRIBUTING.md#release-instructions-for-a-new-version) for release instructions
 
 ## x.x.x (unreleased)
+ - fix(path): `expanduser` turned `~otheruser/file` into the current user's home
+   directory with `otheruser/file` appended; such paths are now returned unchanged
  - fix(stringx): handle whitespace-only input to `dedent`
  - docs(types): clarify that `types.is_type` checks exact metatable equality
    without inheritance and point to `Class:class_of` and `obj:is_a`
