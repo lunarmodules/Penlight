@@ -642,8 +642,11 @@ local function _substitute(s,tbl,safe)
       end
     end
   end
-  local res = gsub(s,'%${([%w_]+)}',subst)
-  return (gsub(res,'%$([%w_]+)',subst))
+  -- Replace both forms in one pass, so that values are never read as placeholders.
+  return (gsub(s,'%${?[%w_]+}?',function(var)
+    local braced = sub(var,2,2) == '{'
+    return (gsub(var,braced and '^%${([%w_]+)}' or '^%$([%w_]+)',subst))
+  end))
 end
 
 

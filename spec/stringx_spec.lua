@@ -577,6 +577,29 @@ end
     end)
 
 
+    it("substitute() replaces adjacent placeholders", function()
+      assert.equal('10px', Template('$size${unit}'):substitute {size = 10, unit = 'px'})
+      assert.equal('10px', Template('${size}$unit'):substitute {size = 10, unit = 'px'})
+    end)
+
+
+    it("substitute() leaves a '$' in a value alone", function()
+      assert.equal('$5 or $5', Template('${price} or $price'):substitute {price = '$5'})
+      assert.equal('$b and B', Template('${a} and ${b}'):substitute {a = '$b', b = 'B'})
+      assert.equal('$5', Template('$${price}'):substitute {price = 5})
+    end)
+
+
+    it("safe_substitute() leaves a '$' in a value alone", function()
+      assert.equal('$HOME/bin', Template('${dir}/bin'):safe_substitute {dir = '$HOME'})
+    end)
+
+
+    it("only replaces complete placeholders", function()
+      assert.equal('${a A} $ {a}', Template('${a $a} $ {a}'):substitute {a = 'A'})
+    end)
+
+
     it("indent_substitute() indents replaced multi-lines", function()
       local t1 = Template [[
 while true do
@@ -742,6 +765,16 @@ end
     it("replaces '$field' references", function()
       -- table with keys and format with $
       assert.equal('<1>', '<$one>' % {one=1})
+    end)
+
+
+    it("replaces adjacent '$field' and '${field}' references", function()
+      assert.equal('10px', '$size${unit}' % {size=10, unit='px'})
+    end)
+
+
+    it("leaves a '$' in a '${field}' value alone", function()
+      assert.equal('Total: $5', 'Total: ${price}' % {price='$5'})
     end)
 
 
