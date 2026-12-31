@@ -8,6 +8,8 @@ see [CONTRIBUTING.md](CONTRIBUTING.md#release-instructions-for-a-new-version) fo
 
 ## x.x.x (unreleased)
  - fix(stringx): handle whitespace-only input to `dedent`
+ - fix(stringx): `Template` and the `%` operator gave wrong results for `$a${b}`,
+   and for `${name}` if its value has a `$`
  - docs(types): clarify that `types.is_type` checks exact metatable equality
    without inheritance and point to `Class:class_of` and `obj:is_a`
    [#167](https://github.com/lunarmodules/Penlight/issues/167)
