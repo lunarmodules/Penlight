@@ -370,7 +370,8 @@ end
 function seq.reduce (fn,iter,initval)
    fn = function_arg(1,fn)
    iter = default_iter(iter)
-   local val = initval or iter()
+   local val = initval
+   if val == nil then val = iter() end
    if val == nil then return nil end
    for v in iter do
        val = fn(val,v)

@@ -418,6 +418,19 @@ describe("pl.tablex", function()
       assert.equal(-14, tablex.reduce('-', {1,2,3,4,5}, 1))
     end)
 
+
+    it("accepts false as the initial value", function()
+      local any_negative = function(acc, x) return acc or x < 0 end
+      assert.is_false(tablex.reduce(any_negative, {1,2,3}, false))
+      assert.is_true(tablex.reduce(any_negative, {1,-2,3}, false))
+    end)
+
+
+    it("keeps a false result for the first element", function()
+      local all_positive = function(acc, x) return acc and x > 0 end
+      assert.is_false(tablex.reduce(all_positive, {-1,2,3}, true))
+    end)
+
   end)
 
 

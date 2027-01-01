@@ -7,6 +7,9 @@ deprecation policy.
 see [CONTRIBUTING.md](CONTRIBUTING.md#release-instructions-for-a-new-version) for release instructions
 
 ## x.x.x (unreleased)
+ - fix(tablex): `reduce` ignored an initial value of `false`, and replaced a
+   `false` or `nil` result for the first element with the element itself
+ - fix(seq): `reduce` ignored an initial value of `false`
  - fix(stringx): handle whitespace-only input to `dedent`
  - docs(types): clarify that `types.is_type` checks exact metatable equality
    without inheritance and point to `Class:class_of` and `obj:is_a`
