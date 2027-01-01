@@ -123,6 +123,13 @@ describe("pl.seq", function()
     end)
 
 
+    it("accepts false as the initial value", function()
+      local any_negative = function(acc, x) return acc or x < 0 end
+      assert.is_false(seq.reduce(any_negative, {1,2,3}, false))
+      assert.is_true(seq.reduce(any_negative, {1,-2,3}, false))
+    end)
+
+
     it("reduces an empty sequence", function()
       assert.equal(42, seq {}:reduce ('+', 42))
       assert.is_nil(seq {}:reduce ('-'))

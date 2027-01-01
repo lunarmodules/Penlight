@@ -475,8 +475,13 @@ function tablex.reduce (fun,t,memo)
     if n == 0 then
         return memo
     end
-    local res = memo and fun(memo, t[1]) or t[1]
-    for i = 2,n do
+    local res = memo
+    local first = 1
+    if memo == nil then
+        res = t[1]
+        first = 2
+    end
+    for i = first,n do
         res = fun(res,t[i])
     end
     return res
