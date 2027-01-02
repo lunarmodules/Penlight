@@ -220,6 +220,7 @@ function data.read(file,cnfg)
     -- considered to default to numerical zeroes.
     local tonumber = tonumber
     local function try_number(x)
+        if x == nil then return nil,"not a number" end
         if thousands_dot then x = x:gsub('%.(...)','%1') end
         if csv and x == '' then x = '0' end
         local v = tonumber(x)
@@ -311,6 +312,10 @@ function data.read(file,cnfg)
                     local i,conv = numfields[k],conversion[k]
                     local val,err = conv(fields[i])
                     if val == nil then
+                        if opened then f:close() end
+                        if fields[i] == nil then -- the row has too few fields
+                            return nil, "missing field "..i.." at line "..count
+                        end
                         return nil, err..": "..fields[i].." at line "..count
                     else
                         fields[i] = val

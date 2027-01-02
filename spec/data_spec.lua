@@ -308,4 +308,22 @@ A,B,C
 
   end)
 
+
+  describe("read() with short rows", function()
+
+    it("returns an error when a numeric field is missing", function()
+      local d, err = data.read(stringio.open("x,y\n1,2\n3\n"))
+      assert.is_nil(d)
+      assert.equal("missing field 2 at line 3", err)
+    end)
+
+
+    it("returns an error with thousands_dot too", function()
+      local d, err = data.read(stringio.open("x,y\n1,2\n3\n"), {thousands_dot=true})
+      assert.is_nil(d)
+      assert.equal("missing field 2 at line 3", err)
+    end)
+
+  end)
+
 end)
